@@ -1,0 +1,6 @@
+{
+  "name": "PetaFaskes Nusantara",
+  "description": "Peta terbuka interaktif data fasilitas kesehatan seluruh Indonesia mencakup Rumah Sakit, Puskesmas, Klinik, Apotek, dan PMI berbasis OpenStreetMap.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
