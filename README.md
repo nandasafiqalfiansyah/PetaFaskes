@@ -9,7 +9,7 @@ Dibangun menggunakan **Leaflet**, **OpenStreetMap (Overpass API)**, **React**, *
 ## Fitur Utama
 
 - **Peta Terbuka Interaktif (Leaflet + OpenStreetMap)**
-  - 4 pilihan peta dasar gratis: **Carto Voyager**, **OpenStreetMap Standard**, **Citra Satelit Esri**, dan **OpenTopoMap**.
+  - Menggunakan peta standar **Leaflet + OpenStreetMap** murni tanpa opsi peta pihak ketiga dan tanpa memerlukan API key apa pun.
   - Pin kategori yang dibedakan dengan warna dan ikon (Rumah Sakit, Puskesmas, Klinik, Apotek, PMI & Lab).
 - **Cakupan 38 Provinsi Indonesia**
   - Dataset referensi awal mencakup 38 provinsi dari Aceh hingga Papua Selatan, lengkap dengan informasi kelas faskes, alamat, jam operasional, layanan IGD 24 jam, dan BPJS Kesehatan.
@@ -29,7 +29,7 @@ Dibangun menggunakan **Leaflet**, **OpenStreetMap (Overpass API)**, **React**, *
 | Lapisan | Teknologi |
 | :--- | :--- |
 | Frontend | React 19, TypeScript, Tailwind CSS v4, Lucide Icons |
-| Peta Terbuka | Leaflet, OpenStreetMap Tiles, CartoDB Voyager, Esri World Imagery, OpenTopoMap |
+| Peta Terbuka | Leaflet + OpenStreetMap Standard Tiles (tanpa API key) |
 | Backend & API | Express, TypeScript (`tsx` / Node.js), OpenAPI 3.1.0 |
 | Sumber Data | Dataset Referensi 38 Provinsi + Live OpenStreetMap Overpass API |
 
@@ -153,7 +153,7 @@ console.log(`Total ditemukan: ${meta.total}`, data);
     ├── server/
     │   └── openapi.ts                # Generator spesifikasi OpenAPI 3.1.0
     └── components/
-        ├── OpenMapCanvas.tsx         # Peta Leaflet multi-basemap & pin interaktif
+        ├── OpenMapCanvas.tsx         # Peta Leaflet + OpenStreetMap & pin interaktif
         ├── MapSidebar.tsx            # Panel pencarian, filter & daftar faskes
         ├── FacilityDetailPanel.tsx   # Drawer detail faskes & rute OpenStreetMap
         ├── DirectoryTableView.tsx    # Tabel direktori sortable + ekspor GeoJSON/CSV

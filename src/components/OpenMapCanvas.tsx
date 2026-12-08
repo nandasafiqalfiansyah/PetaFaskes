@@ -3,7 +3,6 @@ import {
   Compass,
   Crosshair,
   DownloadCloud,
-  Layers,
   Loader2,
   LocateFixed,
   Minus,
@@ -13,7 +12,6 @@ import { useEffect, useRef, useState } from 'react';
 import { INDONESIA_DEFAULT_CENTER, INDONESIA_DEFAULT_ZOOM } from '../data/provinces';
 import { MapBoundsBox } from '../services/overpass';
 import {
-  BasemapId,
   CATEGORY_LIST,
   CATEGORY_MAP,
   FaskesCategory,
@@ -36,35 +34,8 @@ interface OpenMapCanvasProps {
   onCancelPickCoord: () => void;
 }
 
-const BASEMAPS: Record<
-  BasemapId,
-  { label: string; url: string; attribution: string; maxZoom: number }
-> = {
-  carto_light: {
-    label: 'Peta',
-    url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-    attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-    maxZoom: 19,
-  },
-  osm_standard: {
-    label: 'OSM',
-    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    attribution: '&copy; OpenStreetMap contributors',
-    maxZoom: 19,
-  },
-  satellite: {
-    label: 'Satelit',
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
-    maxZoom: 18,
-  },
-  topo: {
-    label: 'Topografi',
-    url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
-    attribution: '&copy; OpenStreetMap contributors, SRTM | &copy; OpenTopoMap',
-    maxZoom: 17,
-  },
-};
+const OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 function getCategorySvgGlyph(category: FaskesCategory): string {
   switch (category) {
@@ -112,15 +83,13 @@ export function OpenMapCanvas({
 }: OpenMapCanvasProps) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
-  const tileLayerRef = useRef<L.TileLayer | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const userMarkerRef = useRef<L.CircleMarker | null>(null);
 
-  const [basemap, setBasemap] = useState<BasemapId>('carto_light');
   const [currentZoom, setCurrentZoom] = useState<number>(INDONESIA_DEFAULT_ZOOM);
   const [cursorCoords, setCursorCoords] = useState<{ lat: number; lng: number } | null>(null);
 
-  // Initialize Leaflet Map
+  // Initialize Leaflet Map with pure OpenStreetMap tiles (no API key)
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
 
@@ -133,9 +102,9 @@ export function OpenMapCanvas({
       worldCopyJump: true,
     });
 
-    const initialLayer = L.tileLayer(BASEMAPS.carto_light.url, {
-      attribution: BASEMAPS.carto_light.attribution,
-      maxZoom: BASEMAPS.carto_light.maxZoom,
+    L.tileLayer(OSM_TILE_URL, {
+      attribution: OSM_ATTRIBUTION,
+      maxZoom: 19,
     }).addTo(map);
 
     const markersGroup = L.layerGroup().addTo(map);
@@ -149,7 +118,6 @@ export function OpenMapCanvas({
     });
 
     mapRef.current = map;
-    tileLayerRef.current = initialLayer;
     markersLayerRef.current = markersGroup;
 
     // Ensure crisp sizing after mount
@@ -161,28 +129,9 @@ export function OpenMapCanvas({
       window.clearTimeout(resizeTimer);
       map.remove();
       mapRef.current = null;
-      tileLayerRef.current = null;
       markersLayerRef.current = null;
     };
   }, []);
-
-  // Switch basemap tiles cleanly
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-
-    if (tileLayerRef.current) {
-      map.removeLayer(tileLayerRef.current);
-    }
-
-    const cfg = BASEMAPS[basemap];
-    const nextLayer = L.tileLayer(cfg.url, {
-      attribution: cfg.attribution,
-      maxZoom: cfg.maxZoom,
-    }).addTo(map);
-    nextLayer.bringToBack();
-    tileLayerRef.current = nextLayer;
-  }, [basemap]);
 
   // Handle pick-coordinate clicks on the map
   useEffect(() => {
@@ -368,28 +317,6 @@ export function OpenMapCanvas({
           {osmNotice}
         </div>
       )}
-
-      {/* Top-Right Basemap Selector */}
-      <div className="hidden sm:flex absolute top-3 right-3 z-[400] items-center gap-1 p-1 bg-white/95 backdrop-blur-sm rounded-lg shadow-sm border border-slate-200">
-        <Layers className="w-3.5 h-3.5 text-slate-400 ml-1.5 mr-1 shrink-0" />
-        {(Object.keys(BASEMAPS) as BasemapId[]).map((key) => {
-          const active = basemap === key;
-          return (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setBasemap(key)}
-              className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                active
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-              }`}
-            >
-              {BASEMAPS[key].label}
-            </button>
-          );
-        })}
-      </div>
 
       {/* Bottom-Left Compact Legend & Coordinates */}
       <div className="hidden md:flex absolute bottom-7 left-3 z-[400] flex-col gap-1.5 bg-white/95 backdrop-blur-sm px-3 py-2.5 rounded-lg shadow-sm border border-slate-200">

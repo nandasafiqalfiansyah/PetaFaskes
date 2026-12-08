@@ -16,8 +16,6 @@ export type IslandRegion =
 
 export type DataSource = 'referensi' | 'osm' | 'komunitas';
 
-export type BasemapId = 'carto_light' | 'osm_standard' | 'satellite' | 'topo';
-
 export interface HealthcareFacility {
   id: string;
   nama: string;

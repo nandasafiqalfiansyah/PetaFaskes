@@ -306,10 +306,10 @@ export function AboutDataView({ allFacilities, onGoToMap }: AboutDataViewProps) 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <div className="bg-white border border-slate-200 rounded-xl p-5">
             <Globe className="w-5 h-5 text-teal-700 mb-3" />
-            <h2 className="text-sm font-bold text-slate-900">Peta Dasar Terbuka (ODbL)</h2>
+            <h2 className="text-sm font-bold text-slate-900">Peta Leaflet & OpenStreetMap</h2>
             <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-              Menggunakan Leaflet dengan pilihan peta Carto Voyager, OpenStreetMap Standard, Citra
-              Satelit Esri, dan OpenTopoMap tanpa kunci API berbayar.
+              Menggunakan Leaflet dengan tile standar OpenStreetMap yang 100% gratis, terbuka
+              (ODbL), dan langsung berjalan tanpa API key apa pun.
             </p>
           </div>
 
